@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex,nofollow">
+<title>Prueba iPad</title>
+<style>
+body{margin:0;background:#fff4d6;color:#2b2140;font:18px/1.45 -apple-system,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+.in{max-width:680px;margin:0 auto;padding:16px}
+h1{font-size:30px;margin:4px 0 6px}
+.box{background:#fff;border-radius:20px;padding:16px;margin:14px 0}
+h2{font-size:21px;margin:0 0 8px}
+.res{font-weight:bold}
+button{font:inherit;font-size:19px;border:0;border-radius:14px;background:#ff3d7f;color:#fff;padding:12px 20px;margin:6px 6px 0 0;min-height:48px}
+button.sec{background:#ffe7a8;color:#2b2140}
+input{font-size:18px;padding:10px;border-radius:10px;border:2px solid #ffe7a8;width:200px}
+.emo{font-size:40px;line-height:1.3;letter-spacing:6px}
+.row{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center}
+#foto{max-width:200px;border-radius:16px;margin-top:10px;display:none}
+small{opacity:.7}
+</style>
+</head>
+<body>
+<div class="in">
+  <h1>Prueba para el iPad</h1>
+  <p>Esta página revisa si el iPad puede usar el juego. No tiene datos personales. Haz las 5 pruebas y cuéntame qué resultado sale en cada una.</p>
+
+  <div class="box">
+    <h2>1. JavaScript</h2>
+    <p class="res" id="r1">❌ No funciona (si ves esto, el iPad no ejecutó el código)</p>
+    <p><small id="ua"></small></p>
+  </div>
+
+  <div class="box">
+    <h2>2. Emojis</h2>
+    <p>Fila A (deberían verse todos):</p>
+    <div class="emo">🐶 🐱 🐮 🐷 🍎 🍌 🚗 ⚽ 🌙</div>
+    <p>Fila B (puede que algunos salgan como cuadrado o signo ?):</p>
+    <div class="emo">🦆 🥑 🥔 🥛 🦶 🦷 🧢 🦁 🧀</div>
+    <p><small>Cuéntame cuáles de la fila B no se ven bien.</small></p>
+  </div>
+
+  <div class="box">
+    <h2>3. Contraseña y archivo cifrado</h2>
+    <p>Escribe la contraseña de prueba: <b>prueba</b></p>
+    <div class="row"><input id="pw" type="password" autocomplete="off" autocapitalize="off" autocorrect="off"><button id="go">Desbloquear</button></div>
+    <p class="res" id="r3"></p>
+    <img id="foto" alt="">
+    <div><button class="sec" id="playEnc" style="display:none">▶️ Tocar audio descifrado</button></div>
+  </div>
+
+  <div class="box">
+    <h2>4. Voz del iPad</h2>
+    <p id="voces">Buscando voces…</p>
+    <button id="say">🔊 “El perro. ¡Guau, guau!”</button>
+    <p class="res" id="r4"></p>
+  </div>
+
+  <div class="box">
+    <h2>5. Recordar contraseña</h2>
+    <p class="res" id="r5"></p>
+    <button class="sec" id="forget">Olvidar contraseña guardada</button>
+  </div>
+</div>
+
+<script src="sjcl.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  $('r1').innerHTML='✅ Funciona';
+  $('ua').textContent=navigator.userAgent;
+
+  /* ---- bits de sjcl -> texto ASCII, rápido y sin trucos modernos ---- */
+  function bitsToAscii(bits){
+    var bl=sjcl.bitArray.bitLength(bits)/8,out=[],chunk=[],i,w;
+    for(i=0;i<bl;i++){
+      w=bits[i>>2];
+      chunk.push((w>>>(24-8*(i&3)))&255);
+      if(chunk.length===8192){out.push(String.fromCharCode.apply(null,chunk));chunk=[]}
+    }
+    out.push(String.fromCharCode.apply(null,chunk));
+    return out.join('');
+  }
+  function now(){return (window.performance&&performance.now)?performance.now():+new Date}
+
+  var KEYNAME='pp-prueba-key',data=null,file=null;
+  function load(cb){
+    if(file)return cb(null,file);
+    var x=new XMLHttpRequest();
+    x.open('GET','prueba.enc?'+(+new Date),true);
+    x.onload=function(){if(x.status!==200)return cb('No pude descargar el archivo ('+x.status+')');try{file=JSON.parse(x.responseText);cb(null,file)}catch(e){cb('Archivo dañado')}};
+    x.onerror=function(){cb('No pude descargar el archivo')};
+    x.send();
+  }
+  function unlock(keyBits,t0,saveKey){
+    try{
+      var t1=now();
+      var aes=new sjcl.cipher.aes(keyBits);
+      var pt=sjcl.mode.gcm.decrypt(aes,sjcl.codec.base64.toBits(file.ct),sjcl.codec.base64.toBits(file.iv),[],128);
+      var txt=bitsToAscii(pt);
+      data=JSON.parse(txt);
+      var t2=now();
+      if(saveKey){try{localStorage.setItem(KEYNAME,sjcl.codec.base64.fromBits(keyBits))}catch(e){}}
+      $('r3').innerHTML='✅ Desbloqueado. Clave: '+((t1-t0)/1000).toFixed(1)+' s · Descifrar '+(file.ct.length/1048576).toFixed(1)+' MB: '+((t2-t1)/1000).toFixed(1)+' s';
+      $('foto').src=data.foto;$('foto').style.display='block';
+      $('playEnc').style.display='inline-block';
+      showSaved();
+    }catch(e){
+      $('r3').innerHTML='❌ Contraseña incorrecta o error: '+e;
+    }
+  }
+  $('go').onclick=function(){
+    $('r3').innerHTML='⏳ Descargando y descifrando…';
+    load(function(err){
+      if(err){$('r3').innerHTML='❌ '+err;return}
+      setTimeout(function(){
+        var t0=now();
+        var key=sjcl.misc.pbkdf2($('pw').value,sjcl.codec.base64.toBits(file.salt),file.iter,256);
+        unlock(key,t0,true);
+      },50);
+    });
+  };
+  var player=null;
+  $('playEnc').onclick=function(){
+    if(!data)return;
+    try{if(player)player.pause();player=new Audio(data.audio);player.play()}catch(e){alert(e)}
+  };
+
+  /* ---- voz ---- */
+  var synth=window.speechSynthesis;
+  function listVoices(){
+    if(!synth){$('voces').innerHTML='❌ Este iPad no tiene síntesis de voz para páginas web.';return}
+    var vs=synth.getVoices(),es=[],i;
+    for(i=0;i<vs.length;i++)if(/^es/i.test(vs[i].lang))es.push(vs[i].name+' ('+vs[i].lang+')');
+    $('voces').textContent=es.length?'Voces en español: '+es.join(', '):'Voces en español: ninguna encontrada todavía.';
+  }
+  listVoices();
+  if(synth&&'onvoiceschanged' in synth)synth.onvoiceschanged=listVoices;
+  setTimeout(listVoices,1500);
+  $('say').onclick=function(){
+    if(!synth){$('r4').innerHTML='❌ Sin voz';return}
+    var u=new SpeechSynthesisUtterance('El perro. ¡Guau, guau!');
+    u.lang='es-CL';u.rate=0.9;
+    var vs=synth.getVoices(),i;
+    for(i=0;i<vs.length;i++)if(/es[-_]MX/i.test(vs[i].lang)){u.voice=vs[i];break}
+    synth.cancel();synth.speak(u);
+    $('r4').innerHTML='¿Se escuchó? Cuéntame qué voz sonó.';
+    listVoices();
+  };
+
+  /* ---- recordar ---- */
+  function showSaved(){
+    var k=null;try{k=localStorage.getItem(KEYNAME)}catch(e){}
+    $('r5').innerHTML=k?'✅ Contraseña guardada. Cierra Safari, vuelve a abrir esta página: debería desbloquearse sola.':'Todavía no hay contraseña guardada.';
+  }
+  showSaved();
+  $('forget').onclick=function(){try{localStorage.removeItem(KEYNAME)}catch(e){}showSaved()};
+  var saved=null;try{saved=localStorage.getItem(KEYNAME)}catch(e){}
+  if(saved){
+    $('r3').innerHTML='⏳ Desbloqueando con la contraseña guardada…';
+    load(function(err){if(err){$('r3').innerHTML='❌ '+err;return}setTimeout(function(){unlock(sjcl.codec.base64.toBits(saved),now(),false)},50)});
+  }
+})();
+</script>
+</body>
+</html>
