@@ -30,8 +30,13 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 /* inicio */
 #start{background:#ffb703;text-align:center}
 #start .in{position:absolute;left:0;right:0;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%)}
-#start h1{font-size:48px;margin:10px 0 24px}
-#startPic{width:160px;height:160px;margin:0 auto;background:center/contain no-repeat}
+#start h1{font-size:46px;margin:0 0 26px}
+.mode{display:inline-block;vertical-align:top;width:300px;max-width:44%;margin:0 12px 20px;background:#fff;border-radius:32px;padding:20px 12px 24px;box-shadow:0 8px 0 #c98a00;color:#2b2140}
+.mode:active{-webkit-transform:translateY(5px);transform:translateY(5px);box-shadow:0 3px 0 #c98a00}
+.mode b{display:block;font-size:26px;line-height:1.15;margin-top:10px}
+.mode small{display:block;font-size:17px;opacity:.7;margin-top:4px}
+.mpic{width:140px;height:140px;margin:0 auto;background:center/contain no-repeat}
+#adv{background:#c7f9cc}
 
 /* barra */
 .bar{position:absolute;left:0;right:0;top:0;height:96px;padding:16px 16px 0}
@@ -91,11 +96,16 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 </div>
 
 <div id="start" class="view">
-  <div class="in"><div id="startPic"></div><h1>Primeras palabras</h1><button class="big" id="go">¡Jugar!</button></div>
+  <div class="in"><h1>¿A qué jugamos?</h1>
+    <button class="mode" id="go"><div class="mpic" id="startPic"></div><b>Primeras palabras</b><small>Hasta 2 años</small></button><button class="mode" id="goAv"><div class="mpic" id="avPic"></div><b>La aventura de León León</b><small>3 y 4 años</small></button>
+  </div>
+</div>
+
+<div id="adv" class="view">
 </div>
 
 <div id="home" class="view">
-  <div class="bar fx"><h1 id="homeTitle">Primeras palabras</h1><button class="round" id="adultBtn" aria-label="Adultos">⚙︎</button></div>
+  <div class="bar fx"><button class="round" id="homeBack" aria-label="Volver" style="margin-right:14px">◀︎</button><h1 id="homeTitle">Primeras palabras</h1><button class="round" id="adultBtn" aria-label="Adultos">⚙︎</button></div>
   <div class="grid" id="cats"></div>
 </div>
 
@@ -115,6 +125,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
     <h3>Adultos</h3>
     <p id="info"></p>
     <button id="aUpdate">🔄 Buscar fotos y grabaciones nuevas</button>
+    <button id="aAv">↩️ Volver a empezar la aventura</button>
     <button id="aForget">🔒 Olvidar la contraseña en este iPad</button>
     <button id="aClose">✖︎ Cerrar</button>
   </div>
@@ -123,6 +134,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 <div id="hint"></div>
 
 <script src="sjcl.js"></script>
+<script src="aventura.js?v=1" charset="utf-8"></script>
 <script>
 (function(){
 'use strict';
@@ -132,7 +144,8 @@ var D=null,file=null,st={v:'lock',c:null,m:'tap',p:0},PER=4;
 var COLORS={};
 
 function show(v){
-  var ids=['lock','start','home','cat'],i;
+  var ids=['lock','start','home','cat','adv'],i;
+  if(v!=='adv'&&avGame){avGame.stop();avGame=null}
   for(i=0;i<ids.length;i++)$(ids[i]).className=ids[i]===v?'view on':'view';
   st.v=v;
 }
@@ -179,6 +192,12 @@ function prepare(data){
     c=data.cats[i];COLORS[c.id]=c.c;
     for(j=0;j<c.items.length;j++){it=c.items[j];it.audURL=dataToURL(it.aud);it.aud=null}
   }
+  if(data.av){
+    var k;data.av.imgURL={};data.av.audURL={};
+    for(k in data.av.img)if(data.av.img.hasOwnProperty(k))data.av.imgURL[k]=dataToURL(data.av.img[k]);
+    for(k in data.av.aud)if(data.av.aud.hasOwnProperty(k))data.av.audURL[k]=dataToURL(data.av.aud[k]);
+    data.av.img=null;data.av.aud=null;
+  }
   D=data;
 }
 function tryKey(keyB64,onFail){
@@ -217,6 +236,7 @@ $('open').onclick=function(){
 function ready(){
   try{var r=parseFloat(localStorage.getItem(RATE));if(r)D.set.rate=r}catch(e){}
   $('startPic').style.backgroundImage=D.cats.length?'url('+firstPic()+')':'';
+  if(window.Aventura)$('avPic').innerHTML=Aventura.lionSVG(true);else $('goAv').style.display='none';
   show('start');
 }
 function firstPic(){for(var i=0;i<D.cats.length;i++)if(D.cats[i].id!=='familia')return D.cats[i].img;return D.cats[0].img}
@@ -235,9 +255,10 @@ function pickVoice(){
 }
 if(synth){pickVoice();if('onvoiceschanged' in synth)synth.onvoiceschanged=pickVoice}
 function stopAll(){try{synth&&synth.cancel()}catch(e){}try{player.pause()}catch(e){}}
-function say(t){
-  stopAll();if(!synth)return;
+function say(t,cb){
+  stopAll();if(!synth){if(cb)cb();return}
   var u=new SpeechSynthesisUtterance(t);
+  if(cb){u.onend=cb;u.onerror=cb}
   if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='es-MX';
   u.rate=(D&&D.set&&D.set.rate)||0.85;u.pitch=1.1;
   synth.speak(u);
@@ -246,11 +267,34 @@ function sayItem(it){
   if(it.audURL){stopAll();player.src=it.audURL;try{var p=player.play();if(p&&p.catch)p.catch(function(){say(it.s)})}catch(e){say(it.s)}return}
   say(it.s);
 }
-$('go').onclick=function(){
+function unlock(){
   try{player.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';player.play()}catch(e){}
   if(synth){try{synth.speak(new SpeechSynthesisUtterance(' '))}catch(e){}}
-  pickVoice();renderHome();show('home');
-};
+  pickVoice();
+}
+$('go').onclick=function(){unlock();renderHome();show('home')};
+$('goAv').onclick=function(){unlock();show('adv');startAv()};
+$('homeBack').onclick=function(){stopAll();show('start')};
+
+/* ---------- aventura de León León ---------- */
+var avGame=null,AVKEY='pp-av';
+function sayAv(id,t,cb){
+  var u=D.av&&D.av.audURL[id];
+  if(u){
+    stopAll();player.onended=function(){player.onended=null;cb()};player.src=u;
+    try{var p=player.play();if(p&&p.catch)p.catch(function(){player.onended=null;say(t,cb)})}catch(e){player.onended=null;say(t,cb)}
+    return;
+  }
+  say(t,cb);
+}
+function startAv(){
+  if(!window.Aventura){show('start');return}
+  avGame=Aventura.start({root:$('adv'),say:sayAv,stop:function(){player.onended=null;stopAll()},
+    pic:function(e){return D.av&&D.av.imgURL[e]||null},
+    load:function(){try{return JSON.parse(localStorage.getItem(AVKEY)||'null')}catch(e){return null}},
+    save:function(p){try{localStorage.setItem(AVKEY,JSON.stringify(p))}catch(e){}},
+    exit:function(){stopAll();show('start')}});
+}
 
 /* ---------- efectos ---------- */
 function pop(el,cls){cls=cls||'pop';el.className=el.className.replace(/ ?(pop|nope)/g,'');void el.offsetWidth;el.className+=' '+cls}
@@ -382,6 +426,7 @@ function openAdult(){
   $('adult').className='view on';
 }
 $('aClose').onclick=function(){$('adult').className='view'};
+$('aAv').onclick=function(){try{localStorage.removeItem(AVKEY)}catch(e){}hint('La aventura parte de nuevo desde el comienzo.',3000);$('adult').className='view'};
 $('aUpdate').onclick=function(){location.reload()};
 $('aForget').onclick=function(){try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
 
