@@ -93,9 +93,33 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #adult button{display:block;width:100%;text-align:left;background:#ffe7a8;border-radius:16px;padding:14px 18px;font-size:19px;margin-top:10px}
 #hint{position:absolute;left:50%;bottom:30px;width:340px;margin-left:-170px;background:#2b2140;color:#fff;text-align:center;border-radius:20px;padding:12px;font-size:17px;opacity:0;-webkit-transition:opacity .3s;transition:opacity .3s;z-index:30;pointer-events:none}
 #hint.on{opacity:1}
+
+/* estilo papel recortado (igual que la aventura) */
+html,body{background:#BDE8F2}
+#scene{position:absolute;left:0;top:0;right:0;bottom:0;z-index:0;overflow:hidden;pointer-events:none}
+.view{z-index:1}
+#adv{z-index:3}
+#lock h1,#start h1,#home h1,.bar h2{color:#2B2140;text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px -2px #fff,2px -2px #fff,-2px 2px #fff,0 6px 0 rgba(90,60,20,.22)}
+#start .sub,#lock p{display:inline-block;background:#F2C94C;border-radius:999px;padding:3px 16px 1px;color:#3A2A1E;font-weight:800;box-shadow:0 3px 0 #C9982A}
+#lock p#lockMsg{background:none;box-shadow:none}
+.round{background:#F2C94C;box-shadow:0 5px 0 #C9982A,0 9px 14px rgba(0,0,0,.14)}
+.round:active{-webkit-transform:translateY(4px);transform:translateY(4px);box-shadow:0 1px 0 #C9982A}
+.round svg{margin-top:12px !important}
+.tabs{background-color:#FFF8EA;box-shadow:0 4px 0 rgba(110,75,35,.22)}
+.tabs button.on{background:#F2C94C !important;box-shadow:0 3px 0 #C9982A}
+.inner{background-color:#FFF8EA;border-radius:20px;outline:2.5px dashed rgba(196,160,104,.55);outline-offset:-14px}
+.tile{border-radius:20px;outline:3px dashed rgba(255,255,255,.65);outline-offset:-11px}
+.cell:nth-child(odd) .tile{-webkit-transform:rotate(-1deg);transform:rotate(-1deg)}
+.cell:nth-child(even) .tile{-webkit-transform:rotate(1deg);transform:rotate(1deg)}
+.mode{border-radius:22px;outline:3px dashed rgba(255,255,255,.6);outline-offset:-10px}
+.dots span{background:#FFF8EA;box-shadow:0 2px 0 rgba(110,75,35,.3)}
+.dots span.on{background:#F2C94C}
+.mascot{position:relative;width:66px;height:62px;margin-left:10px;-webkit-flex-shrink:0;flex-shrink:0}
+.mascot .av-in{width:100%;height:100%}
 </style>
 </head>
 <body>
+<div id="scene"></div>
 
 <div id="lock" class="view on">
   <h1>Primeras palabras</h1>
@@ -115,13 +139,13 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 </div>
 
 <div id="home" class="view">
-  <div class="bar fx"><button class="round" id="homeBack" aria-label="Volver" style="margin-right:14px">◀︎</button><h1 id="homeTitle">Primeras palabras</h1><button class="round" id="adultBtn" aria-label="Adultos">⚙︎</button></div>
+  <div class="bar fx"><button class="round" id="homeBack" aria-label="Volver">◀︎</button><div class="mascot" id="homeLion" style="margin-right:6px"></div><h1 id="homeTitle">Primeras palabras</h1><button class="round" id="adultBtn" aria-label="Adultos">⚙︎</button></div>
   <div class="grid" id="cats"></div>
 </div>
 
 <div id="cat" class="view">
   <div class="bar fx">
-    <button class="round" id="back" aria-label="Volver">◀︎</button>
+    <button class="round" id="back" aria-label="Volver">◀︎</button><div class="mascot" id="catLion"></div>
     <h2 id="catName"></h2>
     <div class="tabs fx" id="tabs"><button data-m="tap" aria-label="Tocar">👆</button><button data-m="quiz" aria-label="¿Dónde está?">❓</button></div>
   </div>
@@ -144,7 +168,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 <div id="hint"></div>
 
 <script src="sjcl.js"></script>
-<script src="aventura.js?v=3" charset="utf-8"></script>
+<script src="aventura.js?v=4" charset="utf-8"></script>
 <script>
 (function(){
 'use strict';
@@ -158,6 +182,33 @@ function show(v){
   if(v!=='adv'&&avGame){avGame.stop();avGame=null}
   for(i=0;i<ids.length;i++)$(ids[i]).className=ids[i]===v?'view on':'view';
   st.v=v;
+  if(v!=='adv')paintScene();
+}
+/* estilo papel: fondo dibujado, íconos y León León que habla */
+var sceneKey='',PAPER=!!(window.Aventura&&Aventura.backdrop);
+function paintScene(){
+  if(!PAPER)return;
+  var wi=0;if(st.v==='cat'&&st.c!=null)wi=[0,1,3][st.c%3];
+  var k=wi+':'+window.innerWidth+'x'+window.innerHeight;if(k===sceneKey)return;sceneKey=k;
+  Aventura.backdrop($('scene'),wi);
+}
+function cheer(){if(!PAPER)return;var el=$('catLion');Aventura.mascot(el,'fiesta');pop(el);setTimeout(function(){Aventura.mascot(el)},2300)}
+function paperInit(){
+  if(!PAPER)return;
+  var N=Aventura.noise(),st2=document.createElement('style'),pairs=[['homeBack','back'],['back','back'],['prev','prev'],['next','nxt'],['ask','spk'],['adultBtn','gear']],i;
+  st2.appendChild(document.createTextNode('.inner,.tabs{background-image:'+N+'}.tile:before,.mode:before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;pointer-events:none;background-image:'+N+'}'));
+  document.getElementsByTagName('head')[0].appendChild(st2);
+  for(i=0;i<pairs.length;i++)$(pairs[i][0]).innerHTML=Aventura.icon(pairs[i][1],34);
+  Aventura.mascot($('homeLion'));Aventura.mascot($('catLion'));
+  var flip=false;
+  setInterval(function(){
+    var on=(st.v==='home'||st.v==='cat')&&((synth&&synth.speaking)||(player&&player.src&&!player.paused&&!player.ended));
+    flip=on&&!flip;
+    var els=[$('homeLion'),$('catLion')],j;
+    for(j=0;j<els.length;j++){var c=els[j].className.replace(/ ?av-(mo|bk)/g,'');if(flip)c+=' av-mo';els[j].className=c}
+    if(Math.random()<0.015)for(j=0;j<els.length;j++)els[j].className+=' av-bk';
+  },170);
+  window.addEventListener('resize',function(){setTimeout(paintScene,300)});
 }
 var hintT=null;
 function hint(t,ms){var h=$('hint');h.textContent=t;h.className='on';clearTimeout(hintT);hintT=setTimeout(function(){h.className=''},ms||2500)}
@@ -396,7 +447,7 @@ function answer(btn){
   var it=q.opts[+btn.getAttribute('data-i')];
   clearTimeout(tm);
   if(it===q.t){
-    q.lock=true;btn.className+=' ok';btn.insertAdjacentHTML('beforeend','<span class="mk" style="background:#43B357">✓</span>');pop(btn);stars(btn);
+    q.lock=true;cheer();btn.className+=' ok';btn.insertAdjacentHTML('beforeend','<span class="mk" style="background:#43B357">✓</span>');pop(btn);stars(btn);
     say('¡Muy bien! '+(plural(it.a)?'Son ':'Es ')+it.a+'.');
     tm=setTimeout(newRound,2600);
   }else{
@@ -423,6 +474,7 @@ $('next').onclick=function(){st.p++;renderTap()};
 $('ask').onclick=ask;
 window.addEventListener('orientationchange',function(){setTimeout(function(){if(st.v==='home')renderHome();else if(st.v==='cat'&&st.m==='tap')renderTap();else if(st.v==='cat')newRound()},300)});
 document.addEventListener('touchmove',function(e){e.preventDefault()},false);
+paperInit();paintScene();
 
 /* adultos: mantener presionado 2 segundos */
 var holdT=null;
