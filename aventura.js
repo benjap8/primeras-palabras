@@ -876,14 +876,14 @@ function start(o){
       sl.push({x:x,y:y,s:ss});h+='<div class="av-slot" style="'+box(x,y,ss,ss)+'"></div>'}
     ch.slots=sl;
     for(i=0;i<M;i++){var p=ch.pos[i],u=ch.used[i],q=u?sl[u-1]:p;
-      h+='<button class="av-item" data-a="give" data-i="'+i+'" id="avI'+i+'" style="'+box(q.x,q.y,q.s,q.s)+'">'+pic(d.e,q.s,'width:100%;height:100%;')+'</button>'}
+      h+='<button class="av-item" data-a="give" data-i="'+i+'" id="avI'+i+'" style="'+box(q.x,q.y,q.s,q.s)+'">'+pic(d.e,q.s)+'</button>'}
     return h;
   }
   function onGive(el){
     var i=+el.getAttribute('data-i');if(ch.used[i]||ch.n>=ch.d.n)return;
     ch.n++;ch.used[i]=ch.n;var s=ch.slots[ch.n-1];
     el.style.left=px(s.x);el.style.top=px(s.y);el.style.width=px(s.s);el.style.height=px(s.s);
-    var e=el.firstChild;if(e&&!e.style.backgroundImage){e.style.fontSize=px(s.s*0.8);e.style.lineHeight=px(s.s)}
+    var e=el.firstChild;if(e){e.style.width=px(s.s);e.style.height=px(s.s);if(!e.style.backgroundImage){e.style.fontSize=px(s.s*0.8);e.style.lineHeight=px(s.s)}}
     if(ch.n>=ch.d.n){lock=true;later(function(){var b=document.getElementById('avBox');if(b)b.style.background='#E2F6E4';win(b,['n'+ch.n])},500)}
     else talk(['n'+ch.n]);
   }
