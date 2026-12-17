@@ -116,11 +116,30 @@ html,body{background:#BDE8F2}
 .dots span.on{background:#F2C94C}
 .mascot{position:relative;width:66px;height:62px;margin-left:10px;-webkit-flex-shrink:0;flex-shrink:0}
 .mascot .av-in{width:100%;height:100%}
+
+/* pantalla de carga: el mono que come plátanos */
+#loading{z-index:25;text-align:center}
+.ld-card{position:absolute;left:50%;top:50%;width:420px;max-width:92%;margin-left:-210px;-webkit-transform:translateY(-55%);transform:translateY(-55%);background:#FFF8EA;border-radius:24px;padding:20px 20px 24px;box-shadow:0 6px 0 rgba(110,75,35,.22),0 16px 30px rgba(60,40,20,.2)}
+@media (max-width:460px){.ld-card{margin-left:-46%}}
+.monkey{position:relative;width:290px;height:290px;margin:0 auto;max-width:100%}
+.monkey div{position:absolute;left:0;top:0;width:100%;height:100%}
+.mk-tail{-webkit-transform-origin:61% 81%;transform-origin:61% 81%;-webkit-animation:mktail 1.4s ease-in-out infinite alternate;animation:mktail 1.4s ease-in-out infinite alternate}
+.mk-all{-webkit-animation:mkbob 2.8s ease-in-out infinite;animation:mkbob 2.8s ease-in-out infinite}
+.mk-head{-webkit-transform-origin:50% 60%;transform-origin:50% 60%;-webkit-animation:mkchew .32s ease-in-out infinite alternate;animation:mkchew .32s ease-in-out infinite alternate}
+.mk-arm{-webkit-transform-origin:66% 73%;transform-origin:66% 73%;-webkit-animation:mkarm 1.8s ease-in-out infinite;animation:mkarm 1.8s ease-in-out infinite}
+@-webkit-keyframes mktail{from{-webkit-transform:rotate(-10deg)}to{-webkit-transform:rotate(12deg)}}@keyframes mktail{from{transform:rotate(-10deg)}to{transform:rotate(12deg)}}
+@-webkit-keyframes mkbob{50%{-webkit-transform:translateY(-6px)}}@keyframes mkbob{50%{transform:translateY(-6px)}}
+@-webkit-keyframes mkchew{from{-webkit-transform:scale(1,1)}to{-webkit-transform:scale(1.03,.97) translateY(2px)}}@keyframes mkchew{from{transform:scale(1,1)}to{transform:scale(1.03,.97) translateY(2px)}}
+@-webkit-keyframes mkarm{0%{-webkit-transform:rotate(48deg)}35%,62%{-webkit-transform:rotate(0)}100%{-webkit-transform:rotate(48deg)}}@keyframes mkarm{0%{transform:rotate(48deg)}35%,62%{transform:rotate(0)}100%{transform:rotate(48deg)}}
+.ld-bar span{display:inline-block;width:46px;height:46px;margin:0 3px;opacity:.22;-webkit-transition:opacity .4s,-webkit-transform .4s;transition:opacity .4s,transform .4s}
+.ld-bar span.on{opacity:1;-webkit-transform:scale(1.15) rotate(-8deg);transform:scale(1.15) rotate(-8deg)}
+#ldMsg{margin:12px 0 0;font-size:20px;color:#8A6A45;font-family:"Baloo 2","Arial Rounded MT Bold",sans-serif;font-weight:800}
 </style>
 </head>
 <body>
 <div id="scene"></div>
 
+<div id="loading" class="view"><div class="ld-card"><div class="monkey"><div class="mk-all"><div class="mk-tail"><svg viewBox="0 0 200 200" width="100%" height="100%"><path d="M122 162 C172 168 180 112 152 104 C134 99 132 124 148 122" stroke="#83552E" stroke-width="10" fill="none" stroke-linecap="round"/></svg></div><div><svg viewBox="0 0 200 200" width="100%" height="100%"><ellipse cx="82" cy="186" rx="15" ry="9" fill="#83552E"/><ellipse cx="118" cy="186" rx="15" ry="9" fill="#83552E"/><ellipse cx="100" cy="150" rx="38" ry="36" fill="#9C6A3C"/><ellipse cx="100" cy="150" rx="33" ry="31" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="4 4"/><ellipse cx="100" cy="157" rx="24" ry="24" fill="#F2D3A2"/><ellipse cx="66" cy="152" rx="9" ry="22" fill="#83552E" transform="rotate(18 66 152)"/><circle cx="60" cy="171" r="9" fill="#F2D3A2"/><g transform="translate(18 176) rotate(-20)"><path d="M0 0 C6 -14 22 -18 34 -12 C22 -10 12 -4 6 4 Z" fill="#FFD23F" stroke="#E0A800" stroke-width="2"/></g><g transform="translate(150 182) rotate(10)"><path d="M0 0 C6 -14 22 -18 34 -12 C22 -10 12 -4 6 4 Z" fill="#FFD23F" stroke="#E0A800" stroke-width="2"/></g></svg></div><div class="mk-head"><svg viewBox="0 0 200 200" width="100%" height="100%"><circle cx="54" cy="78" r="16" fill="#9C6A3C"/><circle cx="54" cy="78" r="9" fill="#F2D3A2"/><circle cx="146" cy="78" r="16" fill="#9C6A3C"/><circle cx="146" cy="78" r="9" fill="#F2D3A2"/><circle cx="100" cy="78" r="44" fill="#9C6A3C"/><path d="M100 34 Q92 22 100 16 Q104 26 110 22 Q106 30 100 34" fill="#83552E"/><ellipse cx="87" cy="80" rx="19" ry="21" fill="#F2D3A2"/><ellipse cx="113" cy="80" rx="19" ry="21" fill="#F2D3A2"/><ellipse cx="100" cy="100" rx="30" ry="20" fill="#F2D3A2"/><ellipse cx="87" cy="77" rx="7" ry="9" fill="#2B1D18"/><ellipse cx="113" cy="77" rx="7" ry="9" fill="#2B1D18"/><circle cx="89.5" cy="73.5" r="2.6" fill="#fff"/><circle cx="115.5" cy="73.5" r="2.6" fill="#fff"/><circle cx="96" cy="93" r="2" fill="#6B4423"/><circle cx="104" cy="93" r="2" fill="#6B4423"/><ellipse cx="74" cy="98" rx="8" ry="5" fill="#FF8A7A" opacity=".6"/><ellipse cx="126" cy="98" rx="8" ry="5" fill="#FF8A7A" opacity=".6"/><ellipse cx="100" cy="106" rx="9" ry="6" fill="#7A2E2E"/></svg></div><div class="mk-arm"><svg viewBox="0 0 200 200" width="100%" height="100%"><path d="M132 146 L116 116" stroke="#83552E" stroke-width="17" stroke-linecap="round"/><path d="M112 116 C100 112 92 102 95 90 C101 99 108 104 120 106 Z" fill="#FFD23F" stroke="#E0A800" stroke-width="2"/><path d="M110 116 L100 126 L112 121 Z M116 117 L118 130 L121 119 Z" fill="#F4C430" stroke="#E0A800" stroke-width="1.5"/><circle cx="115" cy="116" r="10" fill="#F2D3A2"/></svg></div></div></div><div class="ld-bar" id="ldBar"><span><svg viewBox="0 0 40 40" width="100%" height="100%"><path d="M6 30 C10 14 24 6 36 8 C26 12 18 20 14 32 Z" fill="#FFD23F" stroke="#E0A800" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 7 L38 5" stroke="#6B4423" stroke-width="3" stroke-linecap="round"/></svg></span><span><svg viewBox="0 0 40 40" width="100%" height="100%"><path d="M6 30 C10 14 24 6 36 8 C26 12 18 20 14 32 Z" fill="#FFD23F" stroke="#E0A800" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 7 L38 5" stroke="#6B4423" stroke-width="3" stroke-linecap="round"/></svg></span><span><svg viewBox="0 0 40 40" width="100%" height="100%"><path d="M6 30 C10 14 24 6 36 8 C26 12 18 20 14 32 Z" fill="#FFD23F" stroke="#E0A800" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 7 L38 5" stroke="#6B4423" stroke-width="3" stroke-linecap="round"/></svg></span><span><svg viewBox="0 0 40 40" width="100%" height="100%"><path d="M6 30 C10 14 24 6 36 8 C26 12 18 20 14 32 Z" fill="#FFD23F" stroke="#E0A800" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 7 L38 5" stroke="#6B4423" stroke-width="3" stroke-linecap="round"/></svg></span><span><svg viewBox="0 0 40 40" width="100%" height="100%"><path d="M6 30 C10 14 24 6 36 8 C26 12 18 20 14 32 Z" fill="#FFD23F" stroke="#E0A800" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 7 L38 5" stroke="#6B4423" stroke-width="3" stroke-linecap="round"/></svg></span></div><p id="ldMsg">Preparando el juego…</p></div></div>
 <div id="lock" class="view on">
   <h1>Primeras palabras</h1>
   <p id="lockText">Escribe la contraseña de la familia. El iPad la recordará.</p>
@@ -131,7 +150,7 @@ html,body{background:#BDE8F2}
 
 <div id="start" class="view">
   <div class="in"><h1>¿A qué jugamos?</h1><p class="sub">Elige un juego</p>
-    <button class="mode m1" id="go"><div class="mpic" id="startPic"></div><b>Primeras palabras</b><small>Hasta 2 años · animales, comida y familia</small></button><button class="mode m2" id="goAv"><div class="mpic" id="avPic" style="background-image:none"></div><b>La aventura de León León</b><small>3 y 4 años · 4 mundos con desafíos</small></button>
+    <button class="mode m1" id="go"><div class="mpic" id="startPic"></div><b>Primeras palabras</b><small>Hasta 2 años · animales, comida y familia</small></button><button class="mode m2" id="goAv"><div class="mpic" id="avPic" style="background-image:none"></div><b>La aventura de León</b><small>3 y 4 años · 4 mundos con desafíos</small></button>
   </div>
 </div>
 
@@ -168,7 +187,7 @@ html,body{background:#BDE8F2}
 <div id="hint"></div>
 
 <script src="sjcl.js"></script>
-<script src="aventura.js?v=5" charset="utf-8"></script>
+<script src="aventura.js?v=6" charset="utf-8"></script>
 <script>
 (function(){
 'use strict';
@@ -178,13 +197,13 @@ var D=null,file=null,st={v:'lock',c:null,m:'tap',p:0},PER=4;
 var COLORS={};
 
 function show(v){
-  var ids=['lock','start','home','cat','adv'],i;
+  var ids=['lock','start','home','cat','adv','loading'],i;
   if(v!=='adv'&&avGame){avGame.stop();avGame=null}
   for(i=0;i<ids.length;i++)$(ids[i]).className=ids[i]===v?'view on':'view';
   st.v=v;
   if(v!=='adv')paintScene();
 }
-/* estilo papel: fondo dibujado, íconos y León León que habla */
+/* estilo papel: fondo dibujado, íconos y León que habla */
 var sceneKey='',PAPER=!!(window.Aventura&&Aventura.backdrop);
 function paintScene(){
   if(!PAPER)return;
@@ -223,8 +242,17 @@ function bitsToAscii(bits){
   out.push(String.fromCharCode.apply(null,chunk));
   return out.join('');
 }
+var ldP=0,ldT=null;
+function ldSet(p,msg){
+  ldP=Math.max(ldP,p);var sp=$('ldBar').getElementsByTagName('span'),i,n=Math.round(ldP*5);
+  for(i=0;i<sp.length;i++)sp[i].className=i<n?'on':'';
+  if(msg)$('ldMsg').textContent=msg;
+}
+function ldStart(){ldP=0;ldSet(0.04,'Preparando el juego…');show('loading');clearInterval(ldT);ldT=setInterval(function(){if(ldP<0.62)ldSet(ldP+0.03)},700)}
+function ldStop(){clearInterval(ldT);ldT=null}
 function download(cb){
   var x=new XMLHttpRequest();
+  x.onprogress=function(e){if(e.lengthComputable&&e.total)ldSet(e.loaded/e.total*0.75)};
   x.open('GET','datos.json?t='+(+new Date),true);
   x.onload=function(){
     if(x.status===404)return cb('Todavía no hay datos subidos. Crea el paquete en el juego del iPhone y súbelo a GitHub.');
@@ -267,32 +295,37 @@ function tryKey(keyB64,onFail){
 function boot(){
   var saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
   $('lockMsg').textContent='⏳ Abriendo…';
+  if(saved)ldStart();
   download(function(err){
-    if(err){$('lockMsg').textContent='⚠️ '+err;return}
+    if(err){ldStop();show('lock');$('lockMsg').textContent='⚠️ '+err;return}
     if(!saved){$('lockMsg').textContent='';return}
+    ldSet(0.8,'¡Ya casi!');
     setTimeout(function(){
-      if(tryKey(saved,function(){
+      var ok=tryKey(saved,function(){
         try{localStorage.removeItem(KEY)}catch(e){}
+        ldStop();show('lock');
         $('lockText').textContent='Los datos cambiaron de contraseña. Escríbela de nuevo.';
         $('lockMsg').textContent='';
-      }))ready();
-    },30);
+      });
+      if(ok){ldSet(1);ldStop();setTimeout(ready,350)}
+    },120);
   });
 }
 $('open').onclick=function(){
   var pw=$('pw').value;if(!pw)return;
-  $('lockMsg').textContent='⏳ Abriendo…';
+  $('lockMsg').textContent='⏳ Abriendo…';ldStart();
   var go=function(){
+    ldSet(0.8,'¡Ya casi!');
     setTimeout(function(){
       var key=sjcl.misc.pbkdf2(pw,sjcl.codec.base64.toBits(file.salt),file.iter,256);
       var k64=sjcl.codec.base64.fromBits(key);
-      if(tryKey(k64,function(){$('lockMsg').textContent='❌ Contraseña incorrecta.'})){
+      if(tryKey(k64,function(){ldStop();show('lock');$('lockMsg').textContent='❌ Contraseña incorrecta.'})){ldStop();
         try{localStorage.setItem(KEY,k64)}catch(e){}
         $('pw').value='';$('pw').blur();ready();
       }
-    },30);
+    },120);
   };
-  if(file)go();else download(function(err){if(err){$('lockMsg').textContent='⚠️ '+err;return}go()});
+  if(file)go();else download(function(err){if(err){ldStop();show('lock');$('lockMsg').textContent='⚠️ '+err;return}go()});
 };
 function ready(){
   try{var r=parseFloat(localStorage.getItem(RATE));if(r)D.set.rate=r}catch(e){}
@@ -337,7 +370,7 @@ $('go').onclick=function(){unlock();renderHome();show('home')};
 $('goAv').onclick=function(){unlock();show('adv');startAv()};
 $('homeBack').onclick=function(){stopAll();show('start')};
 
-/* ---------- aventura de León León ---------- */
+/* ---------- aventura de León ---------- */
 var avGame=null,AVKEY='pp-av';
 function sayAv(id,t,cb){
   var u=D.av&&D.av.audURL[id];
@@ -448,8 +481,13 @@ function answer(btn){
   clearTimeout(tm);
   if(it===q.t){
     q.lock=true;cheer();btn.className+=' ok';btn.insertAdjacentHTML('beforeend','<span class="mk" style="background:#43B357">✓</span>');pop(btn);stars(btn);
-    say('¡Muy bien! '+(plural(it.a)?'Son ':'Es ')+it.a+'.');
-    tm=setTimeout(newRound,2600);
+    /* espera a que la voz termine la frase antes de pasar al siguiente */
+    var round=q.t,t0=+new Date,went=false,go=function(){
+      if(went)return;went=true;clearTimeout(tm);
+      if(q.t!==round||st.v!=='cat'||st.m!=='quiz')return;
+      tm=setTimeout(newRound,Math.max(700,1800-(new Date-t0)));
+    },msg='¡Muy bien! '+(plural(it.a)?'Son ':'Es ')+it.a+'.';
+    say(msg,go);tm=setTimeout(go,3500+msg.length*110);
   }else{
     pop(btn,'nope');btn.className+=' bad';setTimeout(function(){btn.className=btn.className.replace(/ bad/g,'')},1300);sayItem(it);tm=setTimeout(ask,2000);
   }

@@ -1,4 +1,4 @@
-/* La aventura de León León — juego para 3 y 4 años.
+/* La aventura de León — juego para 3 y 4 años.
    ES5 puro: funciona en el iPad con iOS 9 y en teléfonos nuevos.
    Uso: Aventura.start({root, say(id,texto,listo), stop(), pic(emoji)->url|null, load()->obj, save(obj), exit()}) */
 (function(){
@@ -9,7 +9,7 @@ var DARK={rojo:'#a4161a',azul:'#1d4ed8',amarillo:'#c9a000',verde:'#1f6f00'};
 
 /* ---------- frases (todas se pueden grabar con la voz de mamá o papá) ---------- */
 var PH={
-  intro:'¡Hola! Soy León León. Anoche una estrellita se cayó del cielo. ¿Me ayudas a llevarla de vuelta a la montaña más alta?',
+  intro:'¡Hola! Soy León. Anoche una estrellita se cayó del cielo. ¿Me ayudas a llevarla de vuelta a la montaña más alta?',
   w1in:'Primero hay que cruzar la selva. ¡Vamos!',
   w1out:'¡Salimos de la selva! Ahora viene el río.',
   w2in:'Llegamos al río. ¡Cuánta agua!',
@@ -134,7 +134,7 @@ function starPath(cx,cy,r,fill,stroke){return '<polygon points="'+starPts(cx,cy,
 function starSVG(on){return '<svg viewBox="0 0 100 100" width="100%" height="100%">'+starPath(50,52,44,on?'#FFD23F':'#E9DFCF',on?'#F4A100':'#D8CCB8')+'</svg>'}
 var FILT='<filter id="p" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.4"/><feOffset dx="1" dy="3" result="b"/><feFlood flood-color="#2A1A0A" flood-opacity=".22"/><feComposite in2="b" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
 
-/* la estrellita (amiga de León León) */
+/* la estrellita (amiga de León) */
 function starFace(cx,cy,r){
   return '<polygon points="'+starPts(cx,cy+r*0.09,r)+'" fill="#C98400" opacity=".28"/>'+
     '<polygon points="'+starPts(cx,cy,r)+'" fill="#FFD23F" stroke="#F4A100" stroke-width="'+n1(r*0.09)+'" stroke-linejoin="round"/>'+
@@ -146,7 +146,7 @@ function starFace(cx,cy,r){
 }
 function buddySVG(){return '<svg viewBox="0 0 100 100" width="100%" height="100%">'+starFace(50,52,46)+'</svg>'}
 
-/* León León, dibujo de papel. expr: feliz | wow | fiesta | dormido; full = cuerpo entero; walk = caminando */
+/* León, dibujo de papel. expr: feliz | wow | fiesta | dormido; full = cuerpo entero; walk = caminando */
 function lionSVG(star,expr,full,walk){
   expr=expr||'feliz';
   var rot=function(a,b,cx,cy,d){return '<animateTransform attributeName="transform" type="rotate" values="'+a+' '+cx+' '+cy+';'+b+' '+cx+' '+cy+';'+a+' '+cx+' '+cy+'" dur="'+d+'s" repeatCount="indefinite"/>'};
@@ -605,7 +605,7 @@ function start(o){
     })(LAY[i]);
   }
 
-  /* León León y la estrellita */
+  /* León y la estrellita */
   function actorsHTML(x,feet,LH){
     var LW=LH*200/262,bs=LH*0.3;
     return '<div class="av-lion av-idle" id="avLion" style="'+box(x,feet-LH,LW,LH)+'"><div class="av-in">'+lionSVG(false,lexpr,true,false)+'</div></div>'+
@@ -633,7 +633,7 @@ function start(o){
   function dlgHTML(name){
     var d=g,rb=Math.min(d.dh*0.6,58);
     return '<div class="av-dlg av-paper" style="'+box(d.dx,d.dy,d.dw,d.dh)+'">'+
-      '<div class="av-dn" style="top:'+px(d.dh*0.09)+';font-size:'+px(Math.max(11,d.dh*0.15))+'">'+(name||'LEÓN LEÓN')+'</div>'+
+      '<div class="av-dn" style="top:'+px(d.dh*0.09)+';font-size:'+px(Math.max(11,d.dh*0.15))+'">'+(name||'LEÓN')+'</div>'+
       '<div class="av-dt" id="avDT" style="'+box(16+rb*0.3,d.dh*0.27,d.dw-30-rb*1.6,d.dh*0.68)+'"><span></span></div>'+
       '<button class="av-rb" data-a="say" style="'+box(d.dw-rb-12,(d.dh-rb)/2,rb,rb)+'">'+icon('spk',rb*0.55)+'</button></div>';
   }
@@ -712,7 +712,7 @@ function start(o){
       '<path d="'+d+'" stroke="'+c.path+'" stroke-width="'+n1(pw)+'" fill="none" stroke-linecap="round"/>'+
       '<path d="'+d+'" stroke="#fff" stroke-opacity=".7" stroke-width="'+n1(pw*0.12)+'" stroke-dasharray="'+n1(pw*0.4)+' '+n1(pw*0.5)+'" fill="none" stroke-linecap="round"/></svg></div>';
     h+='<div class="av-title" style="top:'+px(g.tb+4)+'"><div style="display:inline-block;background:#F2C94C;border-radius:999px;padding:2px 18px 0;font-size:'+px(M.tf*0.42)+';text-shadow:none;box-shadow:0 4px 0 #C9982A;-webkit-transform:rotate(-2deg);transform:rotate(-2deg)">La aventura de</div>'+
-      '<div style="font-size:'+px(M.tf)+';margin-top:'+px(M.tf*0.08)+'">León León</div></div>';
+      '<div style="font-size:'+px(M.tf)+';margin-top:'+px(M.tf*0.08)+'">León</div></div>';
     for(i=0;i<4;i++){var p=ST[i],op=unlocked(i),wc=WS[i],k;
       h+='<button class="av-st'+(op?'':' locked')+'" data-a="world" data-i="'+i+'" style="'+box(p.x-S/2,p.y-S/2,S,S)+'border:'+px(Math.max(4,S*0.05))+' solid '+(op?wc.to:'#CFC3AD')+'">'+
         '<span class="av-abs" style="'+box(S*0.12,S*0.1,S*0.66,S*0.66)+'">'+stationIcon(i)+'</span>'+
@@ -1101,7 +1101,7 @@ function backdrop(el,wi){
   bdStyle.textContent='@-webkit-keyframes avbdrift{'+kf.replace(/transform/g,'-webkit-transform')+'}@keyframes avbdrift{'+kf+'}';
   el.innerHTML=h2;
 }
-/* León León que habla en la esquina: llama a mascotTalk(true/false) */
+/* León que habla en la esquina: llama a mascotTalk(true/false) */
 function mascot(el,expr){if(el)el.innerHTML='<div class="av-in" style="position:relative">'+lionSVG(false,expr||'feliz')+'</div>'}
 
 window.Aventura={start:start,PH:PH,GROUPS:GROUPS,EMOJIS:EMOJIS,lionSVG:lionSVG,WORLDS:WORLDS,WS:WS,
