@@ -1,10 +1,10 @@
 CACHE MANIFEST
 # Juego para el iPad: se guarda para abrir sin internet.
 # Cambia esta línea cada vez que se actualice index.html o aventura.js
-# version 8
+# version 9
 
 CACHE:
-aventura.js?v=8
+aventura.js?v=9
 sjcl.js
 
 NETWORK:

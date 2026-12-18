@@ -1026,8 +1026,11 @@ function start(o){
     if(pr){var sp=pr.getElementsByTagName('span')[P.done[cur]-1];if(sp){sp.innerHTML=starSVG(true);addCls(sp,'av-pop')}}
     setLion('fiesta');hop();if(budEl)addCls(budEl,'av-spin1');
     var ok='ok'+(1+Math.floor(Math.random()*3));
-    talk((pre||[]).concat([ok]));
-    later(function(){var n=document.getElementById('avNext');if(n)n.style.display='block'},700);
+    /* pasa solo al siguiente desafío cuando León termina de hablar */
+    var mine=ch,go=function(){if(ch===mine&&ch.solved&&!ch.went&&scr==='play'){ch.went=true;next()}};
+    talk((pre||[]).concat([ok]),function(){later(go,700)});
+    /* por si la voz se corta: el botón aparece igual después de un rato */
+    later(function(){var n=document.getElementById('avNext');if(n&&ch===mine&&!ch.went)n.style.display='block'},6000);
   }
   function next(){
     hush();
@@ -1138,7 +1141,7 @@ function start(o){
     }
     if(scr==='end'){if(a==='again'){P.done=[0,0,0,0];P.v=[1-P.v[0],1-P.v[1],1-P.v[2],1-P.v[3]];cur=0;save();renderMap();talk(['map'])}return}
     if(scr!=='play')return;
-    if(a==='next'){if(ch&&ch.solved)next();return}
+    if(a==='next'){if(ch&&ch.solved&&!ch.went){ch.went=true;next()}return}
     if(lock)return;
     if(a==='opt')onPick(el);
     else if(a==='cnt')onCount(el);
