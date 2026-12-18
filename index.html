@@ -191,22 +191,22 @@ html,body{background:#BDE8F2}
 </div>
 
 <div id="adult" class="view">
-  <div class="box">
+  <div class="box" id="adultBox">
     <h3>Adultos</h3>
     <p id="info"></p>
-    <h4>Resumen de juego en este iPad</h4>
-    <div id="stats"></div>
+    <button id="aClose">✖︎ Cerrar</button>
     <button id="aUpdate">🔄 Buscar fotos y grabaciones nuevas</button>
     <button id="aAv">↩️ Volver a empezar la aventura</button>
     <button id="aForget">🔒 Olvidar la contraseña en este iPad</button>
-    <button id="aClose">✖︎ Cerrar</button>
+    <h4>Resumen de juego en este iPad</h4>
+    <div id="stats"></div>
   </div>
 </div>
 
 <div id="hint"></div>
 
 <script src="sjcl.js"></script>
-<script src="aventura.js?v=7" charset="utf-8"></script>
+<script src="aventura.js?v=8" charset="utf-8"></script>
 <script>
 (function(){
 'use strict';
@@ -604,7 +604,11 @@ $('prev').onclick=function(){st.p--;renderTap()};
 $('next').onclick=function(){st.p++;renderTap()};
 $('ask').onclick=ask;
 window.addEventListener('orientationchange',function(){setTimeout(function(){if(st.v==='home')renderHome();else if(st.v==='cat'&&st.m==='tap')renderTap();else if(st.v==='cat')newRound()},300)});
-document.addEventListener('touchmove',function(e){e.preventDefault()},false);
+document.addEventListener('touchmove',function(e){
+  /* el panel de adultos sí se puede deslizar */
+  var el=e.target;while(el&&el!==document.body){if(el.id==='adultBox')return;el=el.parentNode}
+  e.preventDefault();
+},false);
 paperInit();paintScene();
 
 /* adultos: mantener presionado 2 segundos */
@@ -618,7 +622,8 @@ function openAdult(){
   var d=new Date(D.t||0);
   $('info').textContent='Datos creados el '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+' a las '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)+'. Voz del iPad: '+(voice?voice.name:'ninguna en español')+'.';
   infoNew();renderStats();
-  $('adult').className='view on';
+  var bx=$('adultBox');bx.style.maxHeight=Math.max(240,window.innerHeight-90)+'px';bx.style.marginTop='40px';
+  $('adult').className='view on';bx.scrollTop=0;
 }
 function statName(id){var i,j;for(i=0;i<D.cats.length;i++)for(j=0;j<D.cats[i].items.length;j++)if(D.cats[i].items[j].id===id)return {n:D.cats[i].items[j].n,e:''};return null}
 function renderStats(){

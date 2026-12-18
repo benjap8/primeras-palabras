@@ -1276,6 +1276,7 @@ var STATS=(function(){
     else if(ev.t==='qbad')inc(S.q,ev.id,'bad');
     else if(ev.t==='win'){inc(S.av,ev.id,'n');inc(S.av,ev.id,'w',ev.wrong||0)}
     save()}
+  function cnt(n,one,many){return n+' '+(n===1?one:many)}
   function mins(ms){ms=ms||0;return ms>0&&ms<60000?'menos de 1':String(Math.round(ms/60000))}
   function html(name,stk){
     load();save(true);
@@ -1289,11 +1290,11 @@ var STATS=(function(){
     h+=top.length?'<div class="st-chips">'+top.slice(0,8).map(function(x){var n=name(x[0]);return '<span>'+(n?e(n.e||'')+' '+e(n.n):e(x[0]))+' <b>'+x[1]+'</b></span>'}).join('')+'</div>':'<p>Todavía no hay datos.</p>';
     var hard=[];for(k in S.q)if(S.q.hasOwnProperty(k)&&S.q[k].bad)hard.push([k,S.q[k].bad,S.q[k].ok||0]);hard.sort(function(a,b){return b[1]-a[1]});
     h+='<h4>¿Dónde está? · le cuesta encontrar</h4>';
-    h+=hard.length?'<div class="st-chips">'+hard.slice(0,6).map(function(x){var n=name(x[0]);return '<span>'+(n?e(n.e||'')+' '+e(n.n):e(x[0]))+' <small>'+x[1]+' errores, '+x[2]+' aciertos</small></span>'}).join('')+'</div>':'<p>Sin errores todavía.</p>';
+    h+=hard.length?'<div class="st-chips">'+hard.slice(0,6).map(function(x){var n=name(x[0]);return '<span>'+(n?e(n.e||'')+' '+e(n.n):e(x[0]))+' <small>'+cnt(x[1],'error','errores')+', '+cnt(x[2],'acierto','aciertos')+'</small></span>'}).join('')+'</div>':'<p>Sin errores todavía.</p>';
     var av=[];for(k in S.av)if(S.av.hasOwnProperty(k)&&S.av[k].n)av.push([k,(S.av[k].w||0)/S.av[k].n,S.av[k].n]);av.sort(function(a,b){return b[1]-a[1]});
     av=av.filter(function(x){return x[1]>0});
     h+='<h4>Aventura · desafíos más difíciles</h4>';
-    h+=av.length?'<ul class="st-list">'+av.slice(0,4).map(function(x){return '<li>“'+e(PH[x[0]]||x[0])+'” <small>'+(Math.round(x[1]*10)/10)+' errores por vez</small></li>'}).join('')+'</ul>':'<p>Sin datos todavía.</p>';
+    h+=av.length?'<ul class="st-list">'+av.slice(0,4).map(function(x){return '<li>“'+e(PH[x[0]]||x[0])+'” <small>'+cnt(Math.round(x[1]*10)/10,'error','errores').replace('.',',')+' por vez</small></li>'}).join('')+'</ul>':'<p>Sin datos todavía.</p>';
     if(stk)h+='<h4>Álbum</h4><p>'+stk.length+' de 20 láminas: <span style="font-size:22px">'+e(stk.join(' '))+'</span></p>';
     return h;
   }
