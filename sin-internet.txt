@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# juego 2026-12-18 v12
+# juego 2026-12-18 v13
 
 CACHE:
 aventura.js

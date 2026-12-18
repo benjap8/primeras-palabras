@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" manifest="juego.appcache">
+<html lang="es" manifest="sin-internet.txt">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -275,7 +275,7 @@ function ldSet(p,msg){
 }
 function ldStart(){ldP=0;ldSet(0.04,'Preparando el juego…');show('loading');clearInterval(ldT);ldT=setInterval(function(){if(ldP<0.62)ldSet(ldP+0.03)},700)}
 function ldStop(){clearInterval(ldT);ldT=null}
-/* ---------- datos.json: el iPad lo guarda junto con el juego (juego.appcache) para jugar sin internet ---------- */
+/* ---------- datos.json: el iPad lo guarda junto con el juego (sin-internet.txt) para jugar sin internet ---------- */
 try{if(window.indexedDB)window.indexedDB.deleteDatabase('pp-datos')}catch(e){} /* copia antigua: libera espacio */
 var fromCache=false;
 function acOn(){var ac=window.applicationCache;try{return !!ac&&ac.status!==ac.UNCACHED}catch(e){return false}}
@@ -691,7 +691,7 @@ function renderStats(){
 }
 if(window.Aventura&&Aventura.statsCSS){var sc=document.createElement('style');sc.appendChild(document.createTextNode(Aventura.statsCSS));document.getElementsByTagName('head')[0].appendChild(sc)}
 /* juego guardado para jugar sin internet: si hay versión nueva, se usa al tiro si no está jugando */
-/* modo sin internet: el iPad guarda el juego y datos.json (lista en juego.appcache).
+/* modo sin internet: el iPad guarda el juego y datos.json (lista en sin-internet.txt).
    Cuando hay un paquete nuevo lo baja solo y recarga el juego si no está jugando. */
 (function(){
   var ac=window.applicationCache;if(!ac)return;
