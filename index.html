@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" manifest="juego.appcache">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -310,7 +310,7 @@ function fetchData(progress,cb){
     var f,t=x.responseText;try{f=JSON.parse(t)}catch(e){return cb('El archivo de datos está dañado o llegó incompleto.')}
     cb(null,f,t,tagOf(x));
   };
-  x.onerror=function(){cb('No pude descargar los datos. Revisa el wifi.',true)};
+  x.onerror=function(){var ac=window.applicationCache;cb('No pude descargar los datos. Revisa el wifi. (código '+x.status+'-'+x.readyState+'-'+(ac?ac.status:'x')+')',true)};
   x.ontimeout=x.onerror;try{x.timeout=120000}catch(e){}
   x.send();
 }
@@ -709,12 +709,12 @@ function renderStats(){
 }
 if(window.Aventura&&Aventura.statsCSS){var sc=document.createElement('style');sc.appendChild(document.createTextNode(Aventura.statsCSS));document.getElementsByTagName('head')[0].appendChild(sc)}
 /* juego guardado para jugar sin internet: si hay versión nueva, se usa al tiro si no está jugando */
+/* el modo sin internet (appcache) bloqueaba la descarga en la app de inicio del iPad: se quitó.
+   Si quedó guardado de antes, al desaparecer el archivo el iPad lo borra y aquí recargamos una vez. */
 (function(){
   var ac=window.applicationCache;if(!ac)return;
-  var swap=function(){try{ac.swapCache()}catch(e){}
-    if(st.v==='lock'||st.v==='loading'||st.v==='start'||st.v==='home')location.reload();
-    else{var t=setInterval(function(){if(st.v==='start'||st.v==='home'){clearInterval(t);location.reload()}},2000)}};
-  try{ac.addEventListener('updateready',swap,false);if(ac.status===ac.UPDATEREADY)swap()}catch(e){}
+  var again=function(){try{if(sessionStorage.getItem('pp-ac'))return;sessionStorage.setItem('pp-ac','1')}catch(e){}location.reload()};
+  try{ac.addEventListener('obsolete',again,false);if(ac.status===ac.OBSOLETE)again()}catch(e){}
 })();
 $('aClose').onclick=function(){$('adult').className='view'};
 $('aAv').onclick=function(){try{localStorage.removeItem(AVKEY)}catch(e){}hint('La aventura parte de nuevo desde el comienzo.',3000);$('adult').className='view'};
