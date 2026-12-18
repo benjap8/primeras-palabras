@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" manifest="juego.appcache">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -77,6 +77,23 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .dots span{display:inline-block;width:14px;height:14px;border-radius:7px;background:#ffe7a8;margin:0 5px}
 .dots span.on{background:#1E92C9}
 
+.mv-jump{-webkit-animation:mvjump .8s ease-in-out;animation:mvjump .8s ease-in-out}
+@-webkit-keyframes mvjump{0%,100%{-webkit-transform:translateY(0) scale(1)}15%{-webkit-transform:translateY(4%) scale(1.08,.9)}45%{-webkit-transform:translateY(-24%) scale(.95,1.06)}75%{-webkit-transform:translateY(0) scale(1.06,.94)}}@keyframes mvjump{0%,100%{transform:translateY(0) scale(1)}15%{transform:translateY(4%) scale(1.08,.9)}45%{transform:translateY(-24%) scale(.95,1.06)}75%{transform:translateY(0) scale(1.06,.94)}}
+.mv-flap{-webkit-animation:mvflap 1s ease-in-out;animation:mvflap 1s ease-in-out}
+@-webkit-keyframes mvflap{0%,100%{-webkit-transform:translate(0,0) rotate(0)}20%{-webkit-transform:translate(-6%,-12%) rotate(-10deg)}40%{-webkit-transform:translate(6%,-18%) rotate(10deg)}60%{-webkit-transform:translate(-4%,-12%) rotate(-8deg)}80%{-webkit-transform:translate(3%,-4%) rotate(5deg)}}@keyframes mvflap{0%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(-6%,-12%) rotate(-10deg)}40%{transform:translate(6%,-18%) rotate(10deg)}60%{transform:translate(-4%,-12%) rotate(-8deg)}80%{transform:translate(3%,-4%) rotate(5deg)}}
+.mv-drive{-webkit-animation:mvdrive 1.2s ease-in-out;animation:mvdrive 1.2s ease-in-out}
+@-webkit-keyframes mvdrive{0%,100%{-webkit-transform:translateX(0);opacity:1}10%{-webkit-transform:translateX(-8%) rotate(2deg)}45%{-webkit-transform:translateX(70%);opacity:0}50%{-webkit-transform:translateX(-70%);opacity:0}55%{opacity:1}85%{-webkit-transform:translateX(4%)}}@keyframes mvdrive{0%,100%{transform:translateX(0);opacity:1}10%{transform:translateX(-8%) rotate(2deg)}45%{transform:translateX(70%);opacity:0}50%{transform:translateX(-70%);opacity:0}55%{opacity:1}85%{transform:translateX(4%)}}
+.mv-bounce{-webkit-animation:mvbounce 1s ease-in-out;animation:mvbounce 1s ease-in-out}
+@-webkit-keyframes mvbounce{0%,100%{-webkit-transform:translateY(0)}25%{-webkit-transform:translateY(-26%)}50%{-webkit-transform:translateY(0) scale(1.08,.9)}70%{-webkit-transform:translateY(-10%)}85%{-webkit-transform:translateY(0)}}@keyframes mvbounce{0%,100%{transform:translateY(0)}25%{transform:translateY(-26%)}50%{transform:translateY(0) scale(1.08,.9)}70%{transform:translateY(-10%)}85%{transform:translateY(0)}}
+.mv-wiggle{-webkit-animation:mvwiggle .7s ease-in-out;animation:mvwiggle .7s ease-in-out}
+@-webkit-keyframes mvwiggle{0%,100%{-webkit-transform:rotate(0)}20%{-webkit-transform:rotate(-12deg) scale(1.08)}40%{-webkit-transform:rotate(10deg) scale(1.08)}60%{-webkit-transform:rotate(-6deg)}80%{-webkit-transform:rotate(4deg)}}@keyframes mvwiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg) scale(1.08)}40%{transform:rotate(10deg) scale(1.08)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+/* panel de adultos en papel */
+#adult .box{background:#FFF8EA;border-radius:20px;box-shadow:0 6px 0 rgba(110,75,35,.22),0 16px 30px rgba(0,0,0,.25);border:3px dashed rgba(196,160,104,.55);max-height:86%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#adult h3{font-family:'Baloo 2',Nunito,Helvetica,sans-serif;display:inline-block;background:#F2C94C;border-radius:999px;padding:2px 16px 0;box-shadow:0 3px 0 #C9982A;-webkit-transform:rotate(-1.5deg);transform:rotate(-1.5deg);color:#2B2140}
+#adult h4{margin:16px 0 4px;font-size:18px;color:#2B2140}
+#adult button{background:#F3E6CF;box-shadow:0 3px 0 rgba(110,75,35,.2)}
+#adult button#aClose{background:#F2C94C;box-shadow:0 3px 0 #C9982A}
+#stats{margin-top:8px}
 .pop{-webkit-animation:pop .6s;animation:pop .6s}
 @-webkit-keyframes pop{30%{-webkit-transform:scale(1.08) rotate(-3deg)}60%{-webkit-transform:scale(.96) rotate(2deg)}100%{-webkit-transform:scale(1)}}
 @keyframes pop{30%{transform:scale(1.08) rotate(-3deg)}60%{transform:scale(.96) rotate(2deg)}100%{transform:scale(1)}}
@@ -177,6 +194,8 @@ html,body{background:#BDE8F2}
   <div class="box">
     <h3>Adultos</h3>
     <p id="info"></p>
+    <h4>Resumen de juego en este iPad</h4>
+    <div id="stats"></div>
     <button id="aUpdate">🔄 Buscar fotos y grabaciones nuevas</button>
     <button id="aAv">↩️ Volver a empezar la aventura</button>
     <button id="aForget">🔒 Olvidar la contraseña en este iPad</button>
@@ -187,7 +206,7 @@ html,body{background:#BDE8F2}
 <div id="hint"></div>
 
 <script src="sjcl.js"></script>
-<script src="aventura.js?v=6" charset="utf-8"></script>
+<script src="aventura.js?v=7" charset="utf-8"></script>
 <script>
 (function(){
 'use strict';
@@ -250,18 +269,72 @@ function ldSet(p,msg){
 }
 function ldStart(){ldP=0;ldSet(0.04,'Preparando el juego…');show('loading');clearInterval(ldT);ldT=setInterval(function(){if(ldP<0.62)ldSet(ldP+0.03)},700)}
 function ldStop(){clearInterval(ldT);ldT=null}
-function download(cb){
+/* ---------- copia guardada de datos.json (cifrada) para abrir rápido y sin internet ---------- */
+var IDB=null;
+function idb(cb){
+  if(IDB)return cb(IDB);
+  var f=window.indexedDB||window.webkitIndexedDB;if(!f)return cb(null);
+  var done=false,fin=function(d){if(done)return;done=true;IDB=d;cb(d)};
+  try{
+    var r=f.open('pp-datos',1);
+    r.onupgradeneeded=function(){try{r.result.createObjectStore('f')}catch(e){}};
+    r.onsuccess=function(){fin(r.result)};
+    r.onerror=function(){fin(null)};
+    setTimeout(function(){fin(null)},4000);
+  }catch(e){fin(null)}
+}
+function cacheGet(cb){
+  idb(function(d){
+    if(!d)return cb(null);
+    var done=false,fin=function(v){if(!done){done=true;cb(v)}};
+    try{var r=d.transaction('f','readonly').objectStore('f').get('datos');r.onsuccess=function(){fin(r.result||null)};r.onerror=function(){fin(null)}}catch(e){fin(null)}
+    setTimeout(function(){fin(null)},6000);
+  });
+}
+function cachePut(text,tag){
+  idb(function(d){if(!d)return;try{d.transaction('f','readwrite').objectStore('f').put({text:text,tag:tag||'',t:+new Date},'datos')}catch(e){}});
+}
+function tagOf(x){try{return x.getResponseHeader('ETag')||x.getResponseHeader('Last-Modified')||''}catch(e){return ''}}
+function fetchData(progress,cb){
   var x=new XMLHttpRequest();
-  x.onprogress=function(e){if(e.lengthComputable&&e.total)ldSet(e.loaded/e.total*0.75)};
+  if(progress)x.onprogress=function(e){if(e.lengthComputable&&e.total)ldSet(e.loaded/e.total*0.75)};
   x.open('GET','datos.json?t='+(+new Date),true);
   x.onload=function(){
     if(x.status===404)return cb('Todavía no hay datos subidos. Crea el paquete en el juego del iPhone y súbelo a GitHub.');
     if(x.status!==200)return cb('No pude descargar los datos ('+x.status+').');
-    try{file=JSON.parse(x.responseText);cb(null)}catch(e){cb('El archivo de datos está dañado.')}
+    var f;try{f=JSON.parse(x.responseText)}catch(e){return cb('El archivo de datos está dañado.')}
+    cb(null,f,x.responseText,tagOf(x));
   };
   x.onerror=function(){cb('No pude descargar los datos. Revisa el wifi.')};
   x.send();
 }
+var cacheTag=null,fromCache=false;
+function download(cb,force){
+  var net=function(){fetchData(true,function(err,f,text,tag){
+    if(err)return cb(err);
+    file=f;fromCache=false;cacheTag=tag;cachePut(text,tag);cb(null);
+  })};
+  if(force)return net();
+  cacheGet(function(c){
+    if(c&&c.text){try{file=JSON.parse(c.text);fromCache=true;cacheTag=c.tag||'';cb(null);setTimeout(checkNew,4000);return}catch(e){}}
+    net();
+  });
+}
+/* revisa en silencio si subieron un datos.json nuevo; si hay, lo guarda para la próxima vez */
+var newReady=false;
+function checkNew(){
+  try{
+    var h=new XMLHttpRequest();
+    h.open('HEAD','datos.json?t='+(+new Date),true);
+    h.onload=function(){
+      if(h.status!==200)return;var tag=tagOf(h);
+      if(!tag||tag===cacheTag)return;
+      fetchData(false,function(err,f,text,t2){if(err)return;cachePut(text,t2||tag);cacheTag=t2||tag;newReady=true;infoNew()});
+    };
+    h.send();
+  }catch(e){}
+}
+function infoNew(){if(newReady&&$('info'))$('info').innerHTML+='<br><b>Hay fotos o grabaciones nuevas: aparecen la próxima vez que abras el juego.</b>'}
 function decrypt(keyBits){
   var aes=new sjcl.cipher.aes(keyBits);
   var pt=sjcl.mode.gcm.decrypt(aes,sjcl.codec.base64.toBits(file.ct),sjcl.codec.base64.toBits(file.iv),[],128);
@@ -293,23 +366,32 @@ function tryKey(keyB64,onFail){
   try{prepare(decrypt(sjcl.codec.base64.toBits(keyB64)));return true}catch(e){onFail(e);return false}
 }
 function boot(){
-  var saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
+  var saved=null,force=false;try{saved=localStorage.getItem(KEY)}catch(e){}
+  try{force=sessionStorage.getItem('pp-force')==='1';sessionStorage.removeItem('pp-force')}catch(e){}
   $('lockMsg').textContent='⏳ Abriendo…';
   if(saved)ldStart();
   download(function(err){
     if(err){ldStop();show('lock');$('lockMsg').textContent='⚠️ '+err;return}
     if(!saved){$('lockMsg').textContent='';return}
     ldSet(0.8,'¡Ya casi!');
-    setTimeout(function(){
-      var ok=tryKey(saved,function(){
-        try{localStorage.removeItem(KEY)}catch(e){}
-        ldStop();show('lock');
-        $('lockText').textContent='Los datos cambiaron de contraseña. Escríbela de nuevo.';
-        $('lockMsg').textContent='';
-      });
-      if(ok){ldSet(1);ldStop();setTimeout(ready,350)}
-    },120);
-  });
+    var attempt=function(again){
+      setTimeout(function(){
+        var ok=tryKey(saved,function(){
+          /* si la copia guardada no abre, probamos con la de internet antes de pedir la contraseña */
+          if(again)return download(function(e2){if(e2){fail();return}attempt(false)},true);
+          fail();
+        });
+        if(ok){ldSet(1);ldStop();setTimeout(ready,350)}
+      },120);
+    };
+    var fail=function(){
+      try{localStorage.removeItem(KEY)}catch(e){}
+      ldStop();show('lock');
+      $('lockText').textContent='Los datos cambiaron de contraseña. Escríbela de nuevo.';
+      $('lockMsg').textContent='';
+    };
+    attempt(!force);
+  },force);
 }
 $('open').onclick=function(){
   var pw=$('pw').value;if(!pw)return;
@@ -319,7 +401,9 @@ $('open').onclick=function(){
     setTimeout(function(){
       var key=sjcl.misc.pbkdf2(pw,sjcl.codec.base64.toBits(file.salt),file.iter,256);
       var k64=sjcl.codec.base64.fromBits(key);
-      if(tryKey(k64,function(){ldStop();show('lock');$('lockMsg').textContent='❌ Contraseña incorrecta.'})){ldStop();
+      if(tryKey(k64,function(){
+        if(fromCache){fromCache=false;return download(function(e2){if(e2){ldStop();show('lock');$('lockMsg').textContent='⚠️ '+e2;return}go()},true)}
+        ldStop();show('lock');$('lockMsg').textContent='❌ Contraseña incorrecta.'})){ldStop();
         try{localStorage.setItem(KEY,k64)}catch(e){}
         $('pw').value='';$('pw').blur();ready();
       }
@@ -480,7 +564,7 @@ function answer(btn){
   var it=q.opts[+btn.getAttribute('data-i')];
   clearTimeout(tm);
   if(it===q.t){
-    q.lock=true;cheer();btn.className+=' ok';btn.insertAdjacentHTML('beforeend','<span class="mk" style="background:#43B357">✓</span>');pop(btn);stars(btn);
+    q.lock=true;cheer();moveArt(btn,it);sfx('ok');track({t:'qok',c:cat().id,id:it.id});btn.className+=' ok';btn.insertAdjacentHTML('beforeend','<span class="mk" style="background:#43B357">✓</span>');pop(btn);stars(btn);
     /* espera a que la voz termine la frase antes de pasar al siguiente */
     var round=q.t,t0=+new Date,went=false,go=function(){
       if(went)return;went=true;clearTimeout(tm);
@@ -489,7 +573,7 @@ function answer(btn){
     },msg='¡Muy bien! '+(plural(it.a)?'Son ':'Es ')+it.a+'.';
     say(msg,go);tm=setTimeout(go,3500+msg.length*110);
   }else{
-    pop(btn,'nope');btn.className+=' bad';setTimeout(function(){btn.className=btn.className.replace(/ bad/g,'')},1300);sayItem(it);tm=setTimeout(ask,2000);
+    pop(btn,'nope');sfx('no');track({t:'qbad',c:cat().id,id:q.t.id});btn.className+=' bad';setTimeout(function(){btn.className=btn.className.replace(/ bad/g,'')},1300);sayItem(it);tm=setTimeout(ask,2000);
   }
 }
 
@@ -500,10 +584,19 @@ $('cats').onclick=function(e){
   var i=+b.getAttribute('data-c');pop(b);say(D.cats[i].say||D.cats[i].n);
   st.c=i;st.p=0;st.m='tap';setTimeout(function(){show('cat');renderCat()},250);
 };
+var FLY=['pollito','pato','gallo','gallina','pajaro','abeja'];
+function moveArt(b,it){
+  var el=b.getElementsByTagName('div')[0],c=cat();if(!el||!it||!c)return;
+  var k=c.id==='vehiculos'?'drive':FLY.indexOf(it.id)>=0?'flap':c.id==='animales'?'jump':(it.id==='pelota'||it.id==='globo')?'bounce':'wiggle';
+  el.className=el.className.replace(/ ?mv-\w+/g,'');void el.offsetWidth;el.className+=' mv-'+k;
+}
+function sfx(k){try{if(window.Aventura&&Aventura.sfx)Aventura.sfx[k]()}catch(e){}}
+function track(ev){try{if(window.Aventura&&Aventura.stats)Aventura.stats.track(ev)}catch(e){}}
+document.addEventListener('touchstart',function(){if(st.v!=='lock'&&st.v!=='loading'&&window.Aventura&&Aventura.stats)Aventura.stats.poke()},true);
 $('grid').onclick=function(e){
   var b=closestBtn(e.target);if(!b)return;
   if(st.m==='quiz')return answer(b);
-  var it=pageItems[+b.getAttribute('data-i')];pop(b);stars(b);sayItem(it);
+  var it=pageItems[+b.getAttribute('data-i')];pop(b);moveArt(b,it);sfx('pop');stars(b);sayItem(it);track({t:'tap',c:cat().id,id:it.id});
 };
 $('back').onclick=function(){clearTimeout(tm);stopAll();renderHome();show('home')};
 $('tabs').onclick=function(e){var b=closestBtn(e.target);if(!b)return;st.m=b.getAttribute('data-m');stopAll();renderCat()};
@@ -524,11 +617,27 @@ function openAdult(){
   holdT=null;
   var d=new Date(D.t||0);
   $('info').textContent='Datos creados el '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+' a las '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)+'. Voz del iPad: '+(voice?voice.name:'ninguna en español')+'.';
+  infoNew();renderStats();
   $('adult').className='view on';
 }
+function statName(id){var i,j;for(i=0;i<D.cats.length;i++)for(j=0;j<D.cats[i].items.length;j++)if(D.cats[i].items[j].id===id)return {n:D.cats[i].items[j].n,e:''};return null}
+function renderStats(){
+  if(!window.Aventura||!Aventura.stats){$('stats').innerHTML='';return}
+  var stk=[];try{stk=(JSON.parse(localStorage.getItem(AVKEY)||'null')||{}).stk||[]}catch(e){}
+  $('stats').innerHTML=Aventura.stats.html(statName,stk);
+}
+if(window.Aventura&&Aventura.statsCSS){var sc=document.createElement('style');sc.appendChild(document.createTextNode(Aventura.statsCSS));document.getElementsByTagName('head')[0].appendChild(sc)}
+/* juego guardado para jugar sin internet: si hay versión nueva, se usa al tiro si no está jugando */
+(function(){
+  var ac=window.applicationCache;if(!ac)return;
+  var swap=function(){try{ac.swapCache()}catch(e){}
+    if(st.v==='lock'||st.v==='loading'||st.v==='start'||st.v==='home')location.reload();
+    else{var t=setInterval(function(){if(st.v==='start'||st.v==='home'){clearInterval(t);location.reload()}},2000)}};
+  try{ac.addEventListener('updateready',swap,false);if(ac.status===ac.UPDATEREADY)swap()}catch(e){}
+})();
 $('aClose').onclick=function(){$('adult').className='view'};
 $('aAv').onclick=function(){try{localStorage.removeItem(AVKEY)}catch(e){}hint('La aventura parte de nuevo desde el comienzo.',3000);$('adult').className='view'};
-$('aUpdate').onclick=function(){location.reload()};
+$('aUpdate').onclick=function(){try{sessionStorage.setItem('pp-force','1')}catch(e){}location.reload()};
 $('aForget').onclick=function(){try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
 
 boot();
