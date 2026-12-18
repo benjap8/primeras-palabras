@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" manifest="juego.appcache">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -199,6 +199,7 @@ html,body{background:#BDE8F2}
   <div class="box" id="adultBox">
     <h3>Adultos</h3>
     <p id="info"></p>
+    <p id="acInfo"></p>
     <button id="aClose">✖︎ Cerrar</button>
     <button id="aUpdate">🔄 Buscar fotos y grabaciones nuevas</button>
     <button id="aAv">↩️ Volver a empezar la aventura</button>
@@ -211,7 +212,7 @@ html,body{background:#BDE8F2}
 <div id="hint"></div>
 
 <script src="sjcl.js"></script>
-<script src="aventura.js?v=10" charset="utf-8"></script>
+<script src="aventura.js" charset="utf-8"></script>
 <script>
 (function(){
 'use strict';
@@ -274,81 +275,62 @@ function ldSet(p,msg){
 }
 function ldStart(){ldP=0;ldSet(0.04,'Preparando el juego…');show('loading');clearInterval(ldT);ldT=setInterval(function(){if(ldP<0.62)ldSet(ldP+0.03)},700)}
 function ldStop(){clearInterval(ldT);ldT=null}
-/* ---------- copia guardada de datos.json (cifrada) para abrir rápido y sin internet ---------- */
-var IDB=null;
-function idb(cb){
-  if(IDB)return cb(IDB);
-  var f=window.indexedDB||window.webkitIndexedDB;if(!f)return cb(null);
-  var done=false,fin=function(d){if(done)return;done=true;IDB=d;cb(d)};
-  try{
-    var r=f.open('pp-datos',1);
-    r.onupgradeneeded=function(){try{r.result.createObjectStore('f')}catch(e){}};
-    r.onsuccess=function(){fin(r.result)};
-    r.onerror=function(){fin(null)};
-    setTimeout(function(){fin(null)},4000);
-  }catch(e){fin(null)}
-}
-function cacheGet(cb){
-  idb(function(d){
-    if(!d)return cb(null);
-    var done=false,fin=function(v){if(!done){done=true;cb(v)}};
-    try{var r=d.transaction('f','readonly').objectStore('f').get('datos');r.onsuccess=function(){fin(r.result||null)};r.onerror=function(){fin(null)}}catch(e){fin(null)}
-    setTimeout(function(){fin(null)},6000);
-  });
-}
-function cachePut(text,tag){
-  idb(function(d){if(!d)return;try{d.transaction('f','readwrite').objectStore('f').put({text:text,tag:tag||'',t:+new Date},'datos')}catch(e){}});
-}
-function tagOf(x){try{return x.getResponseHeader('ETag')||x.getResponseHeader('Last-Modified')||''}catch(e){return ''}}
-function fetchData(progress,cb){
+/* ---------- datos.json: el iPad lo guarda junto con el juego (juego.appcache) para jugar sin internet ---------- */
+try{if(window.indexedDB)window.indexedDB.deleteDatabase('pp-datos')}catch(e){} /* copia antigua: libera espacio */
+var fromCache=false;
+function acOn(){var ac=window.applicationCache;try{return !!ac&&ac.status!==ac.UNCACHED}catch(e){return false}}
+function fetchData(progress,force,cb){
   var x=new XMLHttpRequest();
   if(progress)x.onprogress=function(e){if(e.lengthComputable&&e.total)ldSet(e.loaded/e.total*0.75)};
-  x.open('GET','datos.json?t='+(+new Date),true);
+  /* sin "?t=": así lo entrega la copia guardada en el iPad, sin internet */
+  x.open('GET',force?'datos.json?t='+(+new Date):'datos.json',true);
   x.onload=function(){
     if(x.status===404)return cb('Todavía no hay datos subidos. Crea el paquete en el juego del iPhone y súbelo a GitHub.');
-    if(x.status!==200)return cb('No pude descargar los datos ('+x.status+').');
-    var f,t=x.responseText;try{f=JSON.parse(t)}catch(e){return cb('El archivo de datos está dañado o llegó incompleto.')}
-    cb(null,f,t,tagOf(x));
+    if(x.status!==200&&x.status!==0)return cb('No pude descargar los datos ('+x.status+').');
+    var f,t=x.responseText;if(!t)return cb('No pude descargar los datos. Revisa el wifi. (vacío)');
+    try{f=JSON.parse(t)}catch(e){return cb('El archivo de datos está dañado o llegó incompleto.')}
+    cb(null,f);
   };
-  x.onerror=function(){var ac=window.applicationCache;cb('No pude descargar los datos. Revisa el wifi. (código '+x.status+'-'+x.readyState+'-'+(ac?ac.status:'x')+')',true)};
+  x.onerror=function(){var ac=window.applicationCache;cb('No pude descargar los datos. Revisa el wifi. (código '+x.status+'-'+x.readyState+'-'+(ac?ac.status:'x')+')')};
   x.ontimeout=x.onerror;try{x.timeout=120000}catch(e){}
   x.send();
 }
-var cacheTag=null,fromCache=false;
 function download(cb,force){
-  var tries=0,net=function(){fetchData(true,function(err,f,text,tag,netErr){
+  var tries=0,net=function(){fetchData(true,force&&!acOn(),function(err,f){
     /* al volver al juego el wifi puede tardar unos segundos: reintenta antes de rendirse */
     if(err&&tries<3&&/wifi|incompleto/.test(err)){tries++;ldSet(0.05,'Conectando…');return setTimeout(net,tries*2500)}
     if(err)return cb(err);
-    file=f;fromCache=false;cacheTag=tag;cachePut(text,tag);cb(null);
+    file=f;cb(null);
   })};
-  if(force)return net();
-  cacheGet(function(c){
-    if(c&&c.text){try{file=JSON.parse(c.text);fromCache=true;cacheTag=c.tag||'';cb(null);setTimeout(checkNew,4000);return}catch(e){}}
-    net();
-  });
+  net();
 }
-/* revisa en silencio si subieron un datos.json nuevo; si hay, lo guarda para la próxima vez */
-var newReady=false;
-function checkNew(){
-  try{
-    var h=new XMLHttpRequest();
-    h.open('HEAD','datos.json?t='+(+new Date),true);
-    h.onload=function(){
-      if(h.status!==200)return;var tag=tagOf(h);
-      if(!tag||tag===cacheTag)return;
-      fetchData(false,function(err,f,text,t2){if(err)return;cachePut(text,t2||tag);cacheTag=t2||tag;newReady=true;infoNew()});
-    };
-    h.send();
-  }catch(e){}
+/* estado del modo sin internet, para el panel de adultos */
+function acState(){
+  var ac=window.applicationCache,last='';try{last=localStorage.getItem('pp-ac')||''}catch(e){}
+  if(!ac)return 'Este navegador no permite jugar sin internet.';
+  var st2=ac.status;
+  if(st2===ac.DOWNLOADING||st2===ac.CHECKING)return 'Sin internet: guardando el juego en el iPad…'+(acPct?' '+acPct+'%':'');
+  if(st2===ac.UPDATEREADY)return 'Sin internet: hay un paquete nuevo, el juego se recargará solo.';
+  if(/^error/.test(last))return 'Sin internet: el iPad no pudo guardar el juego (puede que no tenga espacio). Igual funciona con wifi.';
+  if(st2===ac.IDLE)return 'Sin internet: listo ✓ El juego y las fotos están guardados en el iPad.';
+  return 'Sin internet: todavía no está guardado. Ábrelo una vez con wifi.';
 }
-function infoNew(){if(newReady&&$('info'))$('info').innerHTML+='<br><b>Hay fotos o grabaciones nuevas: aparecen la próxima vez que abras el juego.</b>'}
+var acPct=0;
+function infoNew(){var el=$('acInfo');if(el)el.textContent=acState()}
 function decrypt(keyBits){
   var aes=new sjcl.cipher.aes(keyBits),ct=sjcl.codec.base64.toBits(file.ct);
   var pt=sjcl.mode.gcm.decrypt(aes,ct,sjcl.codec.base64.toBits(file.iv),[],128);
   ct=null;file.ct=null; /* ya no se necesita: libera memoria */
   var txt=bitsToAscii(pt);pt=null;
-  return JSON.parse(txt);
+  var obj=JSON.parse(txt);txt=null;
+  if(!file.pub)return obj;
+  /* paquete v3: lo privado (familia y grabaciones) se junta con lo que venía a la vista */
+  var d=file.pub,L,i,j,it;file.pub=null;
+  if(obj.fam)d.cats.unshift(obj.fam);
+  L=d.cats.concat(d.en||[]);
+  for(i=0;i<L.length;i++)for(j=0;j<L[i].items.length;j++){it=L[i].items[j];if(obj.aud&&obj.aud[it.id])it.aud=obj.aud[it.id]}
+  if(d.av)d.av.aud=obj.avAud||{};
+  return d;
 }
 /* ¿la clave es incorrecta, o fue otro problema (por ejemplo, falta de memoria)? */
 function wrongKey(e){try{if(window.sjcl&&e instanceof sjcl.exception.corrupt)return true}catch(x){}return /tag doesn't match/.test(String(e&&e.message||e))}
@@ -709,16 +691,30 @@ function renderStats(){
 }
 if(window.Aventura&&Aventura.statsCSS){var sc=document.createElement('style');sc.appendChild(document.createTextNode(Aventura.statsCSS));document.getElementsByTagName('head')[0].appendChild(sc)}
 /* juego guardado para jugar sin internet: si hay versión nueva, se usa al tiro si no está jugando */
-/* el modo sin internet (appcache) bloqueaba la descarga en la app de inicio del iPad: se quitó.
-   Si quedó guardado de antes, al desaparecer el archivo el iPad lo borra y aquí recargamos una vez. */
+/* modo sin internet: el iPad guarda el juego y datos.json (lista en juego.appcache).
+   Cuando hay un paquete nuevo lo baja solo y recarga el juego si no está jugando. */
 (function(){
   var ac=window.applicationCache;if(!ac)return;
-  var again=function(){try{if(sessionStorage.getItem('pp-ac'))return;sessionStorage.setItem('pp-ac','1')}catch(e){}location.reload()};
-  try{ac.addEventListener('obsolete',again,false);if(ac.status===ac.OBSOLETE)again()}catch(e){}
+  var note=function(t){try{localStorage.setItem('pp-ac',t)}catch(e){}infoNew()};
+  var swap=function(){note('updateready');try{ac.swapCache()}catch(e){}
+    if(st.v==='lock'||st.v==='loading'||st.v==='start'||st.v==='home')location.reload();
+    else{var t=setInterval(function(){if(st.v==='start'||st.v==='home'){clearInterval(t);location.reload()}},2000)}};
+  try{
+    ac.addEventListener('updateready',swap,false);
+    ac.addEventListener('cached',function(){note('cached')},false);
+    ac.addEventListener('noupdate',function(){note('noupdate')},false);
+    ac.addEventListener('error',function(){if(ac.status!==ac.IDLE)note('error')},false);
+    ac.addEventListener('progress',function(e){if(e&&e.total){acPct=Math.round(e.loaded/e.total*100)}infoNew()},false);
+    ac.addEventListener('obsolete',function(){note('obsolete')},false);
+    if(ac.status===ac.UPDATEREADY)swap();
+  }catch(e){}
 })();
 $('aClose').onclick=function(){$('adult').className='view'};
 $('aAv').onclick=function(){try{localStorage.removeItem(AVKEY)}catch(e){}hint('La aventura parte de nuevo desde el comienzo.',3000);$('adult').className='view'};
-$('aUpdate').onclick=function(){try{sessionStorage.setItem('pp-force','1')}catch(e){}location.reload()};
+$('aUpdate').onclick=function(){
+  var ac=window.applicationCache;
+  if(acOn()){try{ac.update();$('acInfo').textContent='Buscando… si hay un paquete nuevo, el juego lo baja y se recarga solo.'}catch(e){location.reload()}return}
+  try{sessionStorage.setItem('pp-force','1')}catch(e){}location.reload()};
 $('aForget').onclick=function(){try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
 
 boot();

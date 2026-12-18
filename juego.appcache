@@ -1,0 +1,10 @@
+CACHE MANIFEST
+# juego 2026-12-18 v12
+
+CACHE:
+aventura.js
+sjcl.js
+datos.json
+
+NETWORK:
+*
