@@ -307,15 +307,18 @@ function fetchData(progress,cb){
   x.onload=function(){
     if(x.status===404)return cb('Todavía no hay datos subidos. Crea el paquete en el juego del iPhone y súbelo a GitHub.');
     if(x.status!==200)return cb('No pude descargar los datos ('+x.status+').');
-    var f;try{f=JSON.parse(x.responseText)}catch(e){return cb('El archivo de datos está dañado.')}
-    cb(null,f,x.responseText,tagOf(x));
+    var f,t=x.responseText;try{f=JSON.parse(t)}catch(e){return cb('El archivo de datos está dañado o llegó incompleto.')}
+    cb(null,f,t,tagOf(x));
   };
-  x.onerror=function(){cb('No pude descargar los datos. Revisa el wifi.')};
+  x.onerror=function(){cb('No pude descargar los datos. Revisa el wifi.',true)};
+  x.ontimeout=x.onerror;try{x.timeout=120000}catch(e){}
   x.send();
 }
 var cacheTag=null,fromCache=false;
 function download(cb,force){
-  var net=function(){fetchData(true,function(err,f,text,tag){
+  var tries=0,net=function(){fetchData(true,function(err,f,text,tag,netErr){
+    /* al volver al juego el wifi puede tardar unos segundos: reintenta antes de rendirse */
+    if(err&&tries<3&&/wifi|incompleto/.test(err)){tries++;ldSet(0.05,'Conectando…');return setTimeout(net,tries*2500)}
     if(err)return cb(err);
     file=f;fromCache=false;cacheTag=tag;cachePut(text,tag);cb(null);
   })};
@@ -341,10 +344,14 @@ function checkNew(){
 }
 function infoNew(){if(newReady&&$('info'))$('info').innerHTML+='<br><b>Hay fotos o grabaciones nuevas: aparecen la próxima vez que abras el juego.</b>'}
 function decrypt(keyBits){
-  var aes=new sjcl.cipher.aes(keyBits);
-  var pt=sjcl.mode.gcm.decrypt(aes,sjcl.codec.base64.toBits(file.ct),sjcl.codec.base64.toBits(file.iv),[],128);
-  return JSON.parse(bitsToAscii(pt));
+  var aes=new sjcl.cipher.aes(keyBits),ct=sjcl.codec.base64.toBits(file.ct);
+  var pt=sjcl.mode.gcm.decrypt(aes,ct,sjcl.codec.base64.toBits(file.iv),[],128);
+  ct=null;file.ct=null; /* ya no se necesita: libera memoria */
+  var txt=bitsToAscii(pt);pt=null;
+  return JSON.parse(txt);
 }
+/* ¿la clave es incorrecta, o fue otro problema (por ejemplo, falta de memoria)? */
+function wrongKey(e){try{if(window.sjcl&&e instanceof sjcl.exception.corrupt)return true}catch(x){}return /tag doesn't match/.test(String(e&&e.message||e))}
 function dataToURL(d){
   if(!d)return null;
   try{
@@ -354,14 +361,19 @@ function dataToURL(d){
   }catch(e){return null}
 }
 function prepare(data){
-  var i,j,c,it;
-  for(i=0;i<data.cats.length;i++){
-    c=data.cats[i];COLORS[c.id]=c.c;
-    for(j=0;j<c.items.length;j++){it=c.items[j];it.audURL=dataToURL(it.aud);it.aud=null}
+  var i,j,c,it,L,k;
+  /* paquete v2: cada dibujo viene una sola vez en data.pics y los demás lo nombran con "@n" */
+  var P={};if(data.pics){for(k in data.pics)if(data.pics.hasOwnProperty(k))P[k]=dataToURL(data.pics[k])||data.pics[k];data.pics=null}
+  var pic=function(v){return v&&v.charAt(0)==='@'?(P[v.slice(1)]||''):v};
+  if(data.enImg)data.enImg=pic(data.enImg);
+  L=data.cats.concat(data.en||[]);
+  for(i=0;i<L.length;i++){
+    c=L[i];COLORS[c.id]=c.c;c.img=pic(c.img);
+    for(j=0;j<c.items.length;j++){it=c.items[j];it.img=pic(it.img);it.audURL=dataToURL(it.aud);it.aud=null}
   }
   if(data.av){
-    var k;data.av.imgURL={};data.av.audURL={};
-    for(k in data.av.img)if(data.av.img.hasOwnProperty(k))data.av.imgURL[k]=dataToURL(data.av.img[k]);
+    data.av.imgURL={};data.av.audURL={};
+    for(k in data.av.img)if(data.av.img.hasOwnProperty(k))data.av.imgURL[k]=data.av.img[k].charAt(0)==='@'?pic(data.av.img[k]):dataToURL(data.av.img[k]);
     for(k in data.av.aud)if(data.av.aud.hasOwnProperty(k))data.av.audURL[k]=dataToURL(data.av.aud[k]);
     data.av.img=null;data.av.aud=null;
   }
@@ -376,18 +388,26 @@ function boot(){
   $('lockMsg').textContent='⏳ Abriendo…';
   if(saved)ldStart();
   download(function(err){
-    if(err){ldStop();show('lock');$('lockMsg').textContent='⚠️ '+err;return}
+    if(err){ldStop();show('lock');$('lockMsg').textContent='⚠️ '+err;
+      if(saved){$('pw').style.display='none';$('lockText').textContent='La contraseña sigue guardada.';$('open').textContent='Reintentar';$('open').onclick=function(){location.reload()}}
+      return}
     if(!saved){$('lockMsg').textContent='';return}
     ldSet(0.8,'¡Ya casi!');
     var attempt=function(again){
       setTimeout(function(){
-        var ok=tryKey(saved,function(){
+        var ok=tryKey(saved,function(e){
+          if(!wrongKey(e))return trouble();
           /* si la copia guardada no abre, probamos con la de internet antes de pedir la contraseña */
-          if(again)return download(function(e2){if(e2){fail();return}attempt(false)},true);
+          if(again)return download(function(e2){if(e2){trouble(e2);return}attempt(false)},true);
           fail();
         });
         if(ok){ldSet(1);ldStop();setTimeout(ready,350)}
       },120);
+    };
+    var trouble=function(msg){
+      ldStop();show('lock');
+      $('lockText').textContent=msg?'⚠️ '+msg:'⚠️ El iPad no alcanzó a abrir las fotos (le faltó memoria). Cierra las otras apps y pestañas de Safari, y toca Reintentar.';
+      $('lockMsg').textContent='';$('pw').style.display='none';$('open').textContent='Reintentar';$('open').onclick=function(){location.reload()};
     };
     var fail=function(){
       try{localStorage.removeItem(KEY)}catch(e){}
@@ -406,7 +426,8 @@ $('open').onclick=function(){
     setTimeout(function(){
       var key=sjcl.misc.pbkdf2(pw,sjcl.codec.base64.toBits(file.salt),file.iter,256);
       var k64=sjcl.codec.base64.fromBits(key);
-      if(tryKey(k64,function(){
+      if(tryKey(k64,function(e){
+        if(!wrongKey(e)){ldStop();show('lock');$('lockMsg').textContent='⚠️ El iPad no alcanzó a abrir las fotos (le faltó memoria). Cierra otras apps y vuelve a intentar.';try{localStorage.setItem(KEY,k64)}catch(x){}return}
         if(fromCache){fromCache=false;return download(function(e2){if(e2){ldStop();show('lock');$('lockMsg').textContent='⚠️ '+e2;return}go()},true)}
         ldStop();show('lock');$('lockMsg').textContent='❌ Contraseña incorrecta.'})){ldStop();
         try{localStorage.setItem(KEY,k64)}catch(e){}
@@ -417,6 +438,7 @@ $('open').onclick=function(){
   if(file)go();else download(function(err){if(err){ldStop();show('lock');$('lockMsg').textContent='⚠️ '+err;return}go()});
 };
 function ready(){
+  file=null;
   try{var r=parseFloat(localStorage.getItem(RATE));if(r)D.set.rate=r}catch(e){}
   $('startPic').style.backgroundImage=D.cats.length?'url('+firstPic()+')':'';
   if(D.en&&D.en.length){$('goEn').style.display='';$('enPic').style.backgroundImage='url('+(D.enImg||D.en[0].img)+')'}
